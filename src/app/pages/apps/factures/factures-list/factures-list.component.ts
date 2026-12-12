@@ -101,7 +101,7 @@ export class FacturesListComponent implements OnInit, AfterViewInit {
     const filtered = this.allFactures.filter((f) => {
       const matchSearch =
         !search ||
-        (f.codeLocation || '').toLowerCase().includes(search) ||
+        (f.locations || []).some(l => (l.codeLocation || '').toLowerCase().includes(search)) ||
         (f.clientNom || '').toLowerCase().includes(search) ||
         String(f.id || '').includes(search);
 
@@ -144,7 +144,7 @@ export class FacturesListComponent implements OnInit, AfterViewInit {
       head: [['N° Facture', 'Location', 'Client', 'Date émission', 'Montant HT', 'Montant TTC', 'État']],
       body: this.facturesDataSource.data.map(f => [
         `FAC-${f.id}`,
-        f.codeLocation || '-',
+        (f.locations || []).map(l => l.codeLocation).join(', ') || '-',
         f.clientNom || '-',
         f.dateEmission ? new Date(f.dateEmission).toLocaleDateString('fr-FR') : '-',
         `${(f.montantHT || 0).toLocaleString('fr-FR')} FCFA`,
@@ -161,7 +161,7 @@ export class FacturesListComponent implements OnInit, AfterViewInit {
   exportXLSX(): void {
     const data = this.facturesDataSource.data.map(f => ({
       'N° Facture': `FAC-${f.id}`,
-      'Location': f.codeLocation || '-',
+      'Location': (f.locations || []).map(l => l.codeLocation).join(', ') || '-',
       'Client': f.clientNom || '-',
       'Date émission': f.dateEmission ? new Date(f.dateEmission).toLocaleDateString('fr-FR') : '-',
       'Montant HT (FCFA)': f.montantHT || 0,

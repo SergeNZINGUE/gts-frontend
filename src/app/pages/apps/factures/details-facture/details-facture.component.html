@@ -73,8 +73,14 @@
               <strong>{{ facture.dateEmission | date:'dd/MM/yyyy' }}</strong>
             </div>
             <div class="col-span-6 md:col-span-3">
-              <span class="text-sm text-muted block">Location</span>
-              <strong>{{ facture.codeLocation || '-' }}</strong>
+              <span class="text-sm text-muted block">Location(s)</span>
+              @if ((facture.locations?.length || 0) === 0) {
+                <strong>-</strong>
+              } @else {
+                @for (loc of facture.locations; track loc.id) {
+                  <div><strong>{{ loc.codeLocation }}</strong> <span class="text-sm text-muted">— {{ loc.siteLocation }}</span></div>
+                }
+              }
             </div>
             <div class="col-span-6 md:col-span-3">
               <span class="text-sm text-muted block">Client</span>

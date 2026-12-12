@@ -14,7 +14,7 @@ const factureBase: Facture = {
   dateEmission: '2024-06-01',
   tauxTVA: 18,
   etatPaiement: 'BROUILLON',
-  codeLocation: 'LOC-001',
+  locations: [{ id: 1, codeLocation: 'LOC-001', siteLocation: 'Site A', codeEngin: 'ENG-01' }],
   clientNom: 'Acme Corp',
   montantHT: 200000,
   montantTTC: 236000,
@@ -24,7 +24,7 @@ const mockFactures: Facture[] = [
   { ...factureBase, id: 1, etatPaiement: 'BROUILLON', clientNom: 'Acme Corp',  montantTTC: 236000 },
   { ...factureBase, id: 2, etatPaiement: 'VALIDEE',   clientNom: 'Beta SARL',  montantTTC: 118000 },
   { ...factureBase, id: 3, etatPaiement: 'PAYEE',     clientNom: 'Acme Corp',  montantTTC: 59000  },
-  { ...factureBase, id: 4, etatPaiement: 'BROUILLON', clientNom: 'Gamma SA',   montantTTC: 472000, codeLocation: 'LOC-002' },
+  { ...factureBase, id: 4, etatPaiement: 'BROUILLON', clientNom: 'Gamma SA',   montantTTC: 472000, locations: [{ id: 2, codeLocation: 'LOC-002', siteLocation: 'Site B', codeEngin: 'ENG-02' }] },
 ];
 
 describe('FacturesListComponent', () => {

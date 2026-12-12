@@ -183,7 +183,7 @@ export class PrintService {
           <div class="doit-lbl">Doit :</div>
           <div class="doit-info">
             <strong>${facture.clientNom || '—'}</strong><br>
-            Location : ${facture.codeLocation || '—'}
+            Location : ${(facture.locations || []).map((l: any) => l.codeLocation).join(', ') || '—'}
           </div>
         </div>
       </div>
@@ -191,7 +191,7 @@ export class PrintService {
       <div class="objet-row">
         <span class="objet-lbl">Objet :</span>
         Location d'engins pour travaux sur le site de
-        <strong>${facture.siteLocation || facture.codeLocation || '—'}</strong>
+        <strong>${(facture.locations || []).map((l: any) => l.siteLocation || l.codeLocation).join(', ') || '—'}</strong>
       </div>
 
       <table class="presta">
@@ -302,7 +302,7 @@ export class PrintService {
           <div class="doit-lbl">Doit :</div>
           <div class="doit-info">
             <strong>${facture.clientNom || '—'}</strong><br>
-            Location : ${facture.codeLocation || '—'}
+            Location : ${(facture.locations || []).map((l: any) => l.codeLocation).join(', ') || '—'}
           </div>
         </div>
       </div>
@@ -310,7 +310,7 @@ export class PrintService {
       <div class="objet-row">
         <span class="objet-lbl">Objet :</span>
         Location d'engins pour travaux sur le site de
-        <strong>${facture.siteLocation || facture.codeLocation || '—'}</strong>
+        <strong>${(facture.locations || []).map((l: any) => l.siteLocation || l.codeLocation).join(', ') || '—'}</strong>
       </div>
 
       <table class="presta">
@@ -412,7 +412,7 @@ export class PrintService {
           <div class="doit-lbl">Reçu de :</div>
           <div class="doit-info">
             <strong>${facture.clientNom || '—'}</strong><br>
-            Location : ${facture.codeLocation || '—'}
+            Location : ${(facture.locations || []).map((l: any) => l.codeLocation).join(', ') || '—'}
           </div>
         </div>
       </div>

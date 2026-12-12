@@ -1,6 +1,13 @@
 import { Mission } from '../missions/mission';
 import { Reglement } from './reglement';
 
+export interface LocationSummary {
+  id: number;
+  codeLocation: string;
+  siteLocation: string;
+  codeEngin: string;
+}
+
 export interface Facture {
   id?: number;
   dateEmission?: string;
@@ -9,9 +16,7 @@ export interface Facture {
   dateCreation?: string;
   dateModification?: string;
 
-  locationId?: number;
-  codeLocation?: string;
-  siteLocation?: string;
+  locations?: LocationSummary[];
   clientId?: number;
   clientNom?: string;
 

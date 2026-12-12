@@ -23,8 +23,7 @@ const mockFacture: Facture = {
   dateEmission: '2024-01-15',
   clientNom: 'Acme Corp',
   clientId: 10,
-  codeLocation: 'LOC-001',
-  siteLocation: 'Cotonou',
+  locations: [{ id: 1, codeLocation: 'LOC-001', siteLocation: 'Cotonou', codeEngin: 'ENG-01' }],
   missionsFacturees: [
     { id: 10, codeMission: 'M-001', lieuMission: 'Cotonou', nbHeures: 8, tarifHoraireApplique: 5000, sousTotal: 40000 } as any,
     { id: 11, codeMission: 'M-002', lieuMission: 'Abidjan', nbHeures: 6, tarifHoraireApplique: 5000, sousTotal: 30000 } as any,
@@ -89,7 +88,7 @@ describe('DetailsFactureComponent', () => {
     });
 
     it('devrait remplir facture', () => {
-      expect(component.facture?.codeLocation).toBe('LOC-001');
+      expect(component.facture?.locations?.[0]?.codeLocation).toBe('LOC-001');
     });
 
     it('devrait passer isLoading à false', () => {

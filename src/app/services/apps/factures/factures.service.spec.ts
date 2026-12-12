@@ -13,8 +13,7 @@ const mockFacture: Facture = {
   dateEmission: '2024-06-01',
   tauxTVA: 18,
   etatPaiement: 'BROUILLON',
-  locationId: 10,
-  codeLocation: 'LOC-001',
+  locations: [{ id: 10, codeLocation: 'LOC-001', siteLocation: 'Site A', codeEngin: 'ENG-01' }],
   clientNom: 'Acme Corp',
   montantHT: 200000,
   montantTTC: 236000,
@@ -50,7 +49,7 @@ describe('FacturesService', () => {
       service.getFactures().subscribe(data => (result = data));
       httpMock.expectOne(`${API_URL}/list`).flush([mockFacture]);
       expect(result.length).toBe(1);
-      expect(result[0].codeLocation).toBe('LOC-001');
+      expect(result[0].locations?.[0]?.codeLocation).toBe('LOC-001');
     });
   });
 
@@ -80,7 +79,7 @@ describe('FacturesService', () => {
         dateEmission: '2024-06-01',
         tauxTVA: 18,
         etatPaiement: 'BROUILLON',
-        locationId: 10,
+        locationIds: [10],
         missionIds: [1, 2],
       };
       service.createFacture(payload).subscribe();
@@ -95,7 +94,7 @@ describe('FacturesService', () => {
       let result: Facture | undefined;
       service.createFacture({
         dateEmission: '2024-06-01', tauxTVA: 18,
-        etatPaiement: 'BROUILLON', locationId: 10, missionIds: [],
+        etatPaiement: 'BROUILLON', locationIds: [10], missionIds: [],
       }).subscribe(data => (result = data));
       httpMock.expectOne(API_URL).flush({ ...mockFacture, id: 2 });
       expect(result?.id).toBe(2);
@@ -146,7 +145,7 @@ describe('FacturesService', () => {
     it('getFactures() devrait lancer une erreur',    () => expect(() => service.getFactures()).toThrowError('Token manquant'));
     it('getFactureById() devrait lancer une erreur', () => expect(() => service.getFactureById(1)).toThrowError('Token manquant'));
     it('createFacture() devrait lancer une erreur',  () => expect(() => service.createFacture({
-      dateEmission: '', tauxTVA: 0, etatPaiement: '', locationId: 0, missionIds: [],
+      dateEmission: '', tauxTVA: 0, etatPaiement: '', locationIds: [], missionIds: [],
     })).toThrowError('Token manquant'));
     it('updateEtat() devrait lancer une erreur',     () => expect(() => service.updateEtat(1, 'PAYEE')).toThrowError('Token manquant'));
     it('deleteFacture() devrait lancer une erreur',  () => expect(() => service.deleteFacture(1)).toThrowError('Token manquant'));

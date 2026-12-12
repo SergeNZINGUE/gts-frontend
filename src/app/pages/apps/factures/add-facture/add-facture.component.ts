@@ -26,15 +26,17 @@ export class AddFactureComponent implements OnInit {
 
   locations: LocationEngin[] = [];
   locationSearchCtrl = new FormControl('');
-  selectedLocation: LocationEngin | null = null;
+  selectedLocations: LocationEngin[] = [];
 
   missionsDisponibles: Mission[] = [];
   selectedMissionIds: Set<number> = new Set();
 
   get filteredLocations(): LocationEngin[] {
     const s = (this.locationSearchCtrl.value || '').toLowerCase();
-    if (!s) return this.locations;
-    return this.locations.filter(
+    const selectedIds = new Set(this.selectedLocations.map(l => l.id));
+    const available = this.locations.filter(l => !selectedIds.has(l.id));
+    if (!s) return available;
+    return available.filter(
       (l) =>
         (l.codeLocation || '').toLowerCase().includes(s) ||
         (l.siteLocation || '').toLowerCase().includes(s)
@@ -65,7 +67,6 @@ export class AddFactureComponent implements OnInit {
       dateEmission: ['', Validators.required],
       tauxTVA: [18, [Validators.required, Validators.min(0)]],
       etatPaiement: ['BROUILLON', Validators.required],
-      locationId: ['', Validators.required],
     });
   }
 
@@ -74,13 +75,18 @@ export class AddFactureComponent implements OnInit {
   }
 
   onLocationSelected(location: LocationEngin): void {
-    this.selectedLocation = location;
-    this.form.patchValue({ locationId: location.id });
-    this.locationSearchCtrl.setValue(
-      `${location.codeLocation || location.id} — ${location.siteLocation || ''}`
-    );
+    if (!this.selectedLocations.find(l => l.id === location.id)) {
+      this.selectedLocations.push(location);
+      this.locationSearchCtrl.setValue('');
+      this.selectedMissionIds.clear();
+      this.loadMissionsForSelectedLocations();
+    }
+  }
+
+  removeLocation(location: LocationEngin): void {
+    this.selectedLocations = this.selectedLocations.filter(l => l.id !== location.id);
     this.selectedMissionIds.clear();
-    this.loadMissionsForLocation(location.id!);
+    this.loadMissionsForSelectedLocations();
   }
 
   toggleMission(mission: Mission): void {
@@ -109,6 +115,10 @@ export class AddFactureComponent implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
+    if (this.selectedLocations.length === 0) {
+      this.snackBar.open('Sélectionnez au moins une location', 'Fermer', { duration: 3000, horizontalPosition: 'center', verticalPosition: 'top' });
+      return;
+    }
     if (this.selectedMissionIds.size === 0) {
       this.snackBar.open('Sélectionnez au moins une mission', 'Fermer', { duration: 3000, horizontalPosition: 'center', verticalPosition: 'top' });
       return;
@@ -119,7 +129,7 @@ export class AddFactureComponent implements OnInit {
       dateEmission: this.datePipe.transform(this.form.value.dateEmission, 'yyyy-MM-dd') || '',
       tauxTVA: Number(this.form.value.tauxTVA),
       etatPaiement: this.form.value.etatPaiement,
-      locationId: Number(this.form.value.locationId),
+      locationIds: this.selectedLocations.map(l => l.id!),
       missionIds: Array.from(this.selectedMissionIds),
     };
 
@@ -142,12 +152,16 @@ export class AddFactureComponent implements OnInit {
     });
   }
 
-  private loadMissionsForLocation(locationId: number): void {
+  private loadMissionsForSelectedLocations(): void {
+    if (this.selectedLocations.length === 0) {
+      this.missionsDisponibles = [];
+      return;
+    }
+    const selectedIds = new Set(this.selectedLocations.map(l => l.id));
     this.missionsService.getMissions().subscribe({
       next: (missions) => {
-        // Only missions linked to this location that are not yet invoiced
         this.missionsDisponibles = missions.filter(
-          (m) => m.locationId === locationId && !m.factureId
+          (m) => m.locationId != null && selectedIds.has(m.locationId) && !m.factureId
         );
       },
     });
