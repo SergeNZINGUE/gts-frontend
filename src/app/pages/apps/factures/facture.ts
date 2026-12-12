@@ -12,6 +12,7 @@ export interface Facture {
   locationId?: number;
   codeLocation?: string;
   siteLocation?: string;
+  codeEngin?: string;
   clientId?: number;
   clientNom?: string;
 

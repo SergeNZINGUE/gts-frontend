@@ -197,6 +197,12 @@ export const navItems: NavItem[] = [
         route: 'apps/factures/add',
         roles: ['ADMIN', 'MANAGER', 'COMPTABLE'],
       },
+      {
+        displayName: 'Facturation client',
+        iconName: 'tabler:point',
+        route: 'apps/factures/par-client',
+        roles: ['ADMIN', 'MANAGER', 'COMPTABLE'],
+      },
     ],
   },
 

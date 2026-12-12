@@ -23,7 +23,7 @@ jobs:
         run: |
           npm install -g @railway/cli
           railway --version
-          
+
       - name: Deploy to Production
         if: github.ref_name == 'main'
         run: railway up --service gts-frontend
