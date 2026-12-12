@@ -6,12 +6,6 @@
       <div class="grid grid-cols-12 gap-4">
         <div class="col-span-12 md:col-span-6">
           <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Code client</mat-label>
-            <input matInput formControlName="codeClient" placeholder="Code client" />
-          </mat-form-field>
-        </div>
-        <div class="col-span-12 md:col-span-6">
-          <mat-form-field appearance="outline" class="w-full">
             <mat-label>Téléphone</mat-label>
             <input matInput formControlName="phoneNumber" placeholder="Téléphone" />
           </mat-form-field>
@@ -52,14 +46,13 @@
         <div class="col-span-12 md:col-span-6">
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Pays</mat-label>
-          <mat-select formControlName="paysEntreprise">
+          <mat-select formControlName="pays">
             <mat-option value="">Sélectionner un pays</mat-option>
             <mat-option *ngFor="let pays of paysList" [value]="pays.code">
               {{ pays.nom }}
             </mat-option>
           </mat-select>
-
-          <mat-error *ngIf="form.get('paysEntreprise')?.hasError('required')">
+          <mat-error *ngIf="form.get('pays')?.hasError('required')">
             Le pays est obligatoire
           </mat-error>
         </mat-form-field>
@@ -112,6 +105,12 @@
           </mat-form-field>
         </div>
 
+        <div class="col-span-12 md:col-span-6">
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Division Fiscale :</mat-label>
+            <input matInput formControlName="divisionFiscale" placeholder="Division Fiscale" />
+          </mat-form-field>
+        </div>
 
         <div class="col-span-12 md:col-span-6">
           <mat-form-field appearance="outline" class="w-full">

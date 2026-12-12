@@ -1,0 +1,227 @@
+<mat-card class="cardWithShadow">
+  <mat-card-content>
+
+    <!-- En-tête -->
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h2 class="text-2xl font-semibold mb-1">Facturation client</h2>
+        <p class="text-sm text-gray-500">Consulter les factures par client</p>
+      </div>
+      <div class="flex gap-2 items-center" *ngIf="selectedClient">
+        <button mat-stroked-button (click)="exportXLSX()" matTooltip="Exporter en Excel">
+          <mat-icon>table_view</mat-icon>
+          Excel
+        </button>
+        <button mat-stroked-button color="warn" (click)="exportPDF()" matTooltip="Exporter en PDF">
+          <mat-icon>picture_as_pdf</mat-icon>
+          PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Recherche client -->
+    <div class="grid grid-cols-12 gap-4 mb-6">
+      <div class="col-span-12 md:col-span-6">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Rechercher un client</mat-label>
+          <input matInput [formControl]="clientCtrl" [matAutocomplete]="autoClient"
+            placeholder="Nom, raison sociale ou code…" />
+          <mat-icon matSuffix>search</mat-icon>
+          <mat-autocomplete #autoClient="matAutocomplete"
+            [displayWith]="_clientLabel.bind(this)"
+            (optionSelected)="onClientSelected($event.option.value)">
+            <mat-option *ngFor="let c of filteredClients$ | async" [value]="c">
+              <span class="font-medium">{{ c.nameClient || c.raison_sociale }}</span>
+              <span class="text-xs text-gray-400 ml-2">{{ c.codeClient }}</span>
+            </mat-option>
+          </mat-autocomplete>
+        </mat-form-field>
+      </div>
+      <div class="col-span-12 md:col-span-2 flex items-center" *ngIf="selectedClient">
+        <button mat-stroked-button color="warn" (click)="clearClient()" matTooltip="Changer de client">
+          <mat-icon>close</mat-icon>
+          Effacer
+        </button>
+      </div>
+    </div>
+
+    <!-- Message si aucun client sélectionné -->
+    <div *ngIf="!selectedClient" class="flex flex-col items-center justify-center py-16 text-gray-400">
+      <mat-icon class="text-6xl mb-4" style="font-size:64px;width:64px;height:64px;">person_search</mat-icon>
+      <p class="text-lg">Sélectionnez un client pour afficher ses factures</p>
+    </div>
+
+    <!-- Contenu si client sélectionné -->
+    <ng-container *ngIf="selectedClient">
+
+      <!-- Info client -->
+      <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 flex items-center gap-3">
+        <mat-icon class="text-blue-500">business</mat-icon>
+        <div>
+          <span class="font-semibold text-blue-800">{{ selectedClient.nameClient || selectedClient.raison_sociale }}</span>
+          <span class="text-sm text-blue-500 ml-3">{{ selectedClient.codeClient }}</span>
+          <span class="text-sm text-gray-500 ml-3" *ngIf="selectedClient.raison_sociale && selectedClient.nameClient">
+            — {{ selectedClient.raison_sociale }}
+          </span>
+        </div>
+      </div>
+
+      <!-- KPI -->
+      <div class="grid grid-cols-12 gap-4 mb-6">
+        <div class="col-span-12 md:col-span-3">
+          <mat-card class="bg-light-primary">
+            <mat-card-content>
+              <span class="text-sm text-gray-500">Total factures</span>
+              <h3 class="text-2xl font-semibold mt-2">{{ totalFactures }}</h3>
+            </mat-card-content>
+          </mat-card>
+        </div>
+        <div class="col-span-12 md:col-span-3">
+          <mat-card class="bg-light-accent">
+            <mat-card-content>
+              <span class="text-sm text-gray-500">Montant TTC total</span>
+              <h3 class="text-xl font-semibold mt-2">{{ totalTTC | number:'1.0-0' }} FCFA</h3>
+            </mat-card-content>
+          </mat-card>
+        </div>
+        <div class="col-span-12 md:col-span-3">
+          <mat-card class="bg-light-warning">
+            <mat-card-content>
+              <span class="text-sm text-gray-500">Impayées</span>
+              <h3 class="text-2xl font-semibold mt-2">{{ facturesImpayees }}</h3>
+            </mat-card-content>
+          </mat-card>
+        </div>
+        <div class="col-span-12 md:col-span-3">
+          <mat-card class="bg-light-success">
+            <mat-card-content>
+              <span class="text-sm text-gray-500">Payées</span>
+              <h3 class="text-2xl font-semibold mt-2">{{ facturesPayees }}</h3>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- Filtres -->
+      <div class="grid grid-cols-12 gap-4 py-6">
+        <div class="col-span-12 md:col-span-3">
+          <mat-form-field appearance="outline" class="w-full hide-hint">
+            <mat-label>État</mat-label>
+            <mat-select [value]="selectedEtat" (selectionChange)="applyEtatFilter($event.value)">
+              <mat-option value="All">Tous</mat-option>
+              <mat-option value="BROUILLON">Brouillon</mat-option>
+              <mat-option value="VALIDEE">Validée</mat-option>
+              <mat-option value="PAYEE">Payée</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-span-6 md:col-span-2">
+          <mat-form-field appearance="outline" class="w-full hide-hint">
+            <mat-label>Mois</mat-label>
+            <mat-select [(ngModel)]="selectedMonth" (selectionChange)="applyPeriodFilter()">
+              <mat-option [value]="0">Tous</mat-option>
+              @for (m of months; track m.value) {
+                <mat-option [value]="m.value">{{ m.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-span-6 md:col-span-2">
+          <mat-form-field appearance="outline" class="w-full hide-hint">
+            <mat-label>Année</mat-label>
+            <mat-select [(ngModel)]="selectedYear" (selectionChange)="applyPeriodFilter()">
+              <mat-option [value]="0">Toutes</mat-option>
+              @for (y of availableYears; track y) {
+                <mat-option [value]="y">{{ y }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-span-12 md:col-span-1 flex items-center justify-end">
+          <button mat-stroked-button color="warn" (click)="clearFilters()" matTooltip="Réinitialiser les filtres">
+            <mat-icon>filter_alt_off</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tableau -->
+      <div class="border border-border rounded-md relative overflow-auto">
+        <table mat-table [dataSource]="dataSource" class="no-wrap v-middle min-w-full">
+
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef class="text-base font-semibold">N° Facture</th>
+            <td mat-cell *matCellDef="let f"><span class="font-semibold">FAC-{{ f.id }}</span></td>
+          </ng-container>
+
+          <ng-container matColumnDef="codeLocation">
+            <th mat-header-cell *matHeaderCellDef class="text-base font-semibold">Location</th>
+            <td mat-cell *matCellDef="let f">{{ f.codeLocation || '-' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="codeEngin">
+            <th mat-header-cell *matHeaderCellDef class="text-base font-semibold">Engin</th>
+            <td mat-cell *matCellDef="let f">
+              <span class="font-mono text-xs bg-gray-100 px-2 py-0.5 rounded">{{ f.codeEngin || '-' }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="siteLocation">
+            <th mat-header-cell *matHeaderCellDef class="text-base font-semibold">Site</th>
+            <td mat-cell *matCellDef="let f">{{ f.siteLocation || '-' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="dateEmission">
+            <th mat-header-cell *matHeaderCellDef class="text-base font-semibold">Date émission</th>
+            <td mat-cell *matCellDef="let f">{{ f.dateEmission | date:'dd/MM/yyyy' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="montantHT">
+            <th mat-header-cell *matHeaderCellDef class="text-base font-semibold">Montant HT</th>
+            <td mat-cell *matCellDef="let f">{{ (f.montantHT || 0) | number:'1.0-0' }} FCFA</td>
+          </ng-container>
+
+          <ng-container matColumnDef="montantTTC">
+            <th mat-header-cell *matHeaderCellDef class="text-base font-semibold">Montant TTC</th>
+            <td mat-cell *matCellDef="let f"><strong>{{ (f.montantTTC || 0) | number:'1.0-0' }} FCFA</strong></td>
+          </ng-container>
+
+          <ng-container matColumnDef="etatPaiement">
+            <th mat-header-cell *matHeaderCellDef class="text-base font-semibold">État</th>
+            <td mat-cell *matCellDef="let f">
+              <span class="px-3 py-1 rounded-full text-xs font-medium text-white" [ngClass]="getEtatClass(f.etatPaiement)">
+                {{ f.etatPaiement || '-' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-base font-semibold text-right">Actions</th>
+            <td mat-cell *matCellDef="let f" class="text-right">
+              <button mat-icon-button color="primary" matTooltip="Voir détails" (click)="openDetail(f)">
+                <mat-icon>visibility</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"
+              class="cursor-pointer hover:bg-gray-50"
+              (click)="openDetail(row)">
+          </tr>
+        </table>
+
+        <!-- Message table vide -->
+        <div *ngIf="dataSource.data.length === 0" class="flex flex-col items-center justify-center py-12 text-gray-400">
+          <mat-icon class="mb-2" style="font-size:40px;width:40px;height:40px;">receipt_long</mat-icon>
+          <p>Aucune facture trouvée pour ce client</p>
+        </div>
+
+        <mat-paginator [pageSizeOptions]="[5, 10, 20]" [pageSize]="10" showFirstLastButtons></mat-paginator>
+      </div>
+
+    </ng-container>
+
+  </mat-card-content>
+</mat-card>

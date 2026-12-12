@@ -13,12 +13,15 @@ import { DetailsEnginsComponent } from './engins/details-engins/details-engins.c
 import { AddEnginComponent } from './engins/add-engin/add-engin.component';
 import { AddClientComponent } from './clients/add-client/add-client.component';
 import { DetailsClientComponent } from './clients/details-client/details-client.component';
+import { ActiviteClientComponent } from './clients/activite-client/activite-client.component';
 import { DetailsLocationComponent } from './locations/details-location/details-location.component';
 import { AddLocationComponent } from './locations/add-location/add-location.component';
 import { AddMissionComponent } from './missions/add-mission/add-mission.component';
+import { EditMissionComponent } from './missions/edit-mission/edit-mission.component';
 import { MissionDetailComponent } from './missions/mission-detail/mission-detail.component';
 import { AddFactureComponent } from './factures/add-facture/add-facture.component';
 import { DetailsFactureComponent } from './factures/details-facture/details-facture.component';
+import { FacturesClientComponent } from './factures/factures-client/factures-client.component';
 import { AssurancesEnginsComponent } from './engins/assurances-engins/assurances-engins.component';
 import { ControlesVGPComponent } from './engins/controles-vgp/controles-vgp.component';
 import { PiecesDeRechangeComponent } from './engins/pieces-de-rechange/pieces-de-rechange.component';
@@ -116,6 +119,20 @@ export const AppsRoutes: Routes = [
         },
       },
       {
+        path: 'engins/edit-engin/:id',
+        component: AddEnginComponent,
+        canActivate: [AuthorizationGuard],
+        data: {
+          roles: FLOTTE,
+          title: 'Modifier un engin',
+          urls: [
+            { title: 'Accueil', url: '/dashboards/dashboard1' },
+            { title: 'Engins', url: '/apps/engins' },
+            { title: 'Modifier un engin' },
+          ],
+        },
+      },
+      {
         path: 'engins/details-engins/:id',
         component: DetailsEnginsComponent,
         canActivate: [AuthorizationGuard],
@@ -169,6 +186,20 @@ export const AppsRoutes: Routes = [
             { title: 'Accueil', url: '/dashboards/dashboard1' },
             { title: 'Clients', url: '/apps/clients' },
             { title: 'Détails client' },
+          ],
+        },
+      },
+      {
+        path: 'clients/activites',
+        component: ActiviteClientComponent,
+        canActivate: [AuthorizationGuard],
+        data: {
+          roles: ADMIN_MANAGER,
+          title: 'Activités clients',
+          urls: [
+            { title: 'Accueil', url: '/dashboards/dashboard1' },
+            { title: 'Clients', url: '/apps/clients' },
+            { title: 'Activités clients' },
           ],
         },
       },
@@ -365,6 +396,20 @@ export const AppsRoutes: Routes = [
         },
       },
       {
+        path: 'missions/edit/:id',
+        component: EditMissionComponent,
+        canActivate: [AuthorizationGuard],
+        data: {
+          roles: FLOTTE,
+          title: 'Modifier une mission',
+          urls: [
+            { title: 'Accueil', url: '/dashboards/dashboard1' },
+            { title: 'Missions', url: '/apps/missions' },
+            { title: 'Modifier une mission' },
+          ],
+        },
+      },
+      {
         path: 'missions/detail/:id',
         component: MissionDetailComponent,
         canActivate: [AuthorizationGuard],
@@ -476,6 +521,20 @@ export const AppsRoutes: Routes = [
             { title: 'Accueil', url: '/dashboards/dashboard1' },
             { title: 'Factures', url: '/apps/factures' },
             { title: 'Détails facture' },
+          ],
+        },
+      },
+      {
+        path: 'factures/par-client',
+        component: FacturesClientComponent,
+        canActivate: [AuthorizationGuard],
+        data: {
+          roles: FINANCE,
+          title: 'Facturation client',
+          urls: [
+            { title: 'Accueil', url: '/dashboards/dashboard1' },
+            { title: 'Factures', url: '/apps/factures' },
+            { title: 'Facturation client' },
           ],
         },
       },

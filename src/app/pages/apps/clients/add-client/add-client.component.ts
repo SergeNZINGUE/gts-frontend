@@ -67,12 +67,9 @@ export class AddClientComponent {
     private coreService: CoreService
   ) {
     this.form = this.fb.group({
-      codeClient: ['', Validators.required],
       nameClient: [''],
       raison_sociale: ['', Validators.required],
-      //descriptionEntreprise: [''],
-      //designationEntreprise: ['', Validators.required],
-      paysEntreprise: ['', Validators.required],
+      pays: ['', Validators.required],
       email: [''],
       phoneNumber: ['', Validators.required],
       personneRessource: [''],
@@ -82,8 +79,9 @@ export class AddClientComponent {
       numeroIFUEntreprise: [''],
       regimeFiscalEntreprise: [''],
       numeroCompteBancaire: [''],
+      divisionFiscale: [''],
       dateCreation: ['', coreService.todayOrFutureDateValidator()],
-      activiteClient: ['',Validators.required]
+      activiteClient: ['', Validators.required]
     });
   }
   ngOnInit() {
@@ -105,27 +103,24 @@ export class AddClientComponent {
     this.isSubmitting = true;
 
     const formData = new FormData();
-    formData.append('codeClient', this.form.value.codeClient);
-    formData.append('nameClient', this.form.value.nameClient);
-    formData.append('descriptionEntreprise', this.form.value.descriptionEntreprise);
-    formData.append('designationEntreprise', this.form.value.designationEntreprise);
-
-    formData.append('paysEntreprise', this.form.value.paysEntreprise);
-
-    formData.append('email', this.form.value.email);
-    formData.append('phoneNumber', this.form.value.phoneNumber);
-    formData.append('personneRessource', this.form.value.personneRessource);
-    formData.append('telPersonneRessource', this.form.value.telPersonneRessource);
-
-    formData.append('adresseEntreprise', this.form.value.adresseEntreprise);
-    formData.append('rccmClient', this.form.value.rccmClient);
-    formData.append('numeroIFUEntreprise', this.form.value.numeroIFUEntreprise);
-    formData.append('regimeFiscalEntreprise', this.form.value.regimeFiscalEntreprise);
-    formData.append('numeroCompteBancaire', this.form.value.numeroCompteBancaire);
+    formData.append('nameClient', this.form.value.nameClient ?? '');
+    formData.append('raison_sociale', this.form.value.raison_sociale ?? '');
+    formData.append('pays', this.form.value.pays ?? '');
+    formData.append('email', this.form.value.email ?? '');
+    formData.append('phoneNumber', this.form.value.phoneNumber ?? '');
+    formData.append('personneRessource', this.form.value.personneRessource ?? '');
+    formData.append('telPersonneRessource', this.form.value.telPersonneRessource ?? '');
+    formData.append('adresseEntreprise', this.form.value.adresseEntreprise ?? '');
+    formData.append('rccmClient', this.form.value.rccmClient ?? '');
+    formData.append('numeroIFUEntreprise', this.form.value.numeroIFUEntreprise ?? '');
+    formData.append('regimeFiscalEntreprise', this.form.value.regimeFiscalEntreprise ?? '');
+    formData.append('numeroCompteBancaire', this.form.value.numeroCompteBancaire ?? '');
+    formData.append('divisionFiscale', this.form.value.divisionFiscale ?? '');
+    formData.append('secteur_activite', this.form.value.activiteClient ?? '');
     formData.append('dateCreation', this.coreService.formatLocalDate(this.form.value.dateCreation));
 
     if (this.logoFile) {
-      formData.append('cheminLogoEntreprise', this.logoFile);
+      formData.append('urlMedia', this.logoFile);
     }
 
     this.clientService.createClient(formData).subscribe({
