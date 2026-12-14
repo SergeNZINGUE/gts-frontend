@@ -144,13 +144,16 @@ export class PrintService {
     const lignes = locations.map((loc, i) => `
       <tr>
         <td class="tc">${i + 1}</td>
-        <td>${loc.designationEngin || loc.codeLocation || '-'}${loc.immatriculationEngin ? ` — ${loc.immatriculationEngin}` : ''}</td>
+        <td>${loc.codeLocation || '-'}</td>
+        <td>${loc.designationEngin || '-'}</td>
+        <td>${loc.immatriculationEngin || '-'}</td>
         <td class="tc">${loc.uniteFacturation || '-'}</td>
         <td class="tc">${loc.quantite || 0}</td>
         <td class="tr">${this.fmt(loc.coutUnitaire)}</td>
         <td class="tr"><strong>${this.fmt(loc.coutTotal)}</strong></td>
+        <td>${loc.siteLocation || '-'}</td>
       </tr>
-    `).join('') || `<tr><td colspan="6" class="tc" style="color:#888;padding:12px">Aucune location</td></tr>`;
+    `).join('') || `<tr><td colspan="9" class="tc" style="color:#888;padding:12px">Aucune location</td></tr>`;
 
     const annexeHtml = locations.some(loc => (loc.missions || []).length > 0)
       ? `<div style="margin-top:24px">
@@ -224,12 +227,15 @@ export class PrintService {
       <table class="presta">
         <thead>
           <tr>
-            <th style="width:40px">N°</th>
-            <th>Désignation / Immatriculation</th>
-            <th style="width:80px">Unité</th>
-            <th style="width:70px">Quantité</th>
-            <th style="width:120px">P.U.</th>
-            <th style="width:130px">Montant Total</th>
+            <th style="width:30px">N°</th>
+            <th style="width:70px">Code Loc.</th>
+            <th>Désignation engin</th>
+            <th style="width:90px">Immatriculation</th>
+            <th style="width:55px">Unité</th>
+            <th style="width:40px">Qté</th>
+            <th style="width:110px">P.U.</th>
+            <th style="width:120px">Total</th>
+            <th style="width:70px">Site</th>
           </tr>
         </thead>
         <tbody>${lignes}</tbody>
@@ -279,13 +285,16 @@ export class PrintService {
     const lignes = locations.map((loc, i) => `
       <tr>
         <td class="tc">${i + 1}</td>
-        <td>${loc.designationEngin || loc.codeLocation || '-'}${loc.immatriculationEngin ? ` — ${loc.immatriculationEngin}` : ''}</td>
+        <td>${loc.codeLocation || '-'}</td>
+        <td>${loc.designationEngin || '-'}</td>
+        <td>${loc.immatriculationEngin || '-'}</td>
         <td class="tc">${loc.uniteFacturation || '-'}</td>
         <td class="tc">${loc.quantite || 0}</td>
         <td class="tr">${this.fmt(loc.coutUnitaire)}</td>
         <td class="tr"><strong>${this.fmt(loc.coutTotal)}</strong></td>
+        <td>${loc.siteLocation || '-'}</td>
       </tr>
-    `).join('') || `<tr><td colspan="6" class="tc" style="color:#888;padding:12px">Aucune location</td></tr>`;
+    `).join('') || `<tr><td colspan="9" class="tc" style="color:#888;padding:12px">Aucune location</td></tr>`;
 
     const annexeHtml = locations.some(loc => (loc.missions || []).length > 0)
       ? `<div style="margin-top:24px">
@@ -372,12 +381,15 @@ export class PrintService {
       <table class="presta">
         <thead>
           <tr>
-            <th style="width:40px">N°</th>
-            <th>Désignation / Immatriculation</th>
-            <th style="width:80px">Unité</th>
-            <th style="width:70px">Quantité</th>
-            <th style="width:120px">P.U.</th>
-            <th style="width:130px">Montant Total</th>
+            <th style="width:30px">N°</th>
+            <th style="width:70px">Code Loc.</th>
+            <th>Désignation engin</th>
+            <th style="width:90px">Immatriculation</th>
+            <th style="width:55px">Unité</th>
+            <th style="width:40px">Qté</th>
+            <th style="width:110px">P.U.</th>
+            <th style="width:120px">Total</th>
+            <th style="width:70px">Site</th>
           </tr>
         </thead>
         <tbody>${lignes}</tbody>
