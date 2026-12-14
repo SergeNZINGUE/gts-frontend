@@ -17,6 +17,15 @@
       <mat-progress-bar mode="indeterminate"></mat-progress-bar>
     }
 
+    @if (!isLoading && !isEditable) {
+      <div class="flex items-center gap-3 p-4 mb-6 rounded-md bg-light-error text-error">
+        <i-tabler name="alert-circle" class="icon-18"></i-tabler>
+        <span class="text-sm font-medium">
+          Cette mission ne peut pas être modifiée. Seules les missions avec le statut <strong>EN COURS</strong> sont éditables.
+        </span>
+      </div>
+    }
+
     @if (!isLoading) {
       <form [formGroup]="form" (ngSubmit)="submit()">
         <div class="grid grid-cols-12 gap-6">
@@ -422,7 +431,7 @@
                       mat-flat-button
                       color="primary"
                       type="submit"
-                      [disabled]="form.invalid || isSubmitting"
+                      [disabled]="form.invalid || isSubmitting || !isEditable"
                     >
                       Enregistrer
                     </button>
