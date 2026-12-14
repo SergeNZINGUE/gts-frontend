@@ -190,6 +190,18 @@ export class FacturesClientComponent implements OnInit, AfterViewInit {
     this.facturesPayees = factures.filter((f) => f.etatPaiement === 'PAYEE').length;
   }
 
+  getLocationCodes(f: Facture): string {
+    return f.locations?.map(l => l.codeLocation).join(', ') || '-';
+  }
+
+  getEnginCodes(f: Facture): string {
+    return f.locations?.map(l => l.codeEngin).join(', ') || '-';
+  }
+
+  getSiteCodes(f: Facture): string {
+    return f.locations?.map(l => l.siteLocation).join(', ') || '-';
+  }
+
   openDetail(facture: Facture): void {
     this.router.navigate(['/apps/factures/detail', facture.id]);
   }
@@ -215,9 +227,9 @@ export class FacturesClientComponent implements OnInit, AfterViewInit {
       head: [['N° Facture', 'Location', 'Engin', 'Site', 'Date émission', 'Montant HT', 'Montant TTC', 'État']],
       body: this.dataSource.data.map((f) => [
         `FAC-${f.id}`,
-        f.codeLocation || '-',
-        f.codeEngin || '-',
-        f.siteLocation || '-',
+        this.getLocationCodes(f),
+        this.getEnginCodes(f),
+        this.getSiteCodes(f),
         f.dateEmission ? new Date(f.dateEmission).toLocaleDateString('fr-FR') : '-',
         `${(f.montantHT || 0).toLocaleString('fr-FR')} FCFA`,
         `${(f.montantTTC || 0).toLocaleString('fr-FR')} FCFA`,
@@ -235,9 +247,9 @@ export class FacturesClientComponent implements OnInit, AfterViewInit {
     const clientLabel = this._clientLabel(this.selectedClient);
     const data = this.dataSource.data.map((f) => ({
       'N° Facture': `FAC-${f.id}`,
-      'Location': f.codeLocation || '-',
-      'Engin': f.codeEngin || '-',
-      'Site': f.siteLocation || '-',
+      'Location': this.getLocationCodes(f),
+      'Engin': this.getEnginCodes(f),
+      'Site': this.getSiteCodes(f),
       'Date émission': f.dateEmission ? new Date(f.dateEmission).toLocaleDateString('fr-FR') : '-',
       'Montant HT (FCFA)': f.montantHT || 0,
       'Montant TTC (FCFA)': f.montantTTC || 0,

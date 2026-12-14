@@ -156,20 +156,20 @@
           </ng-container>
 
           <ng-container matColumnDef="codeLocation">
-            <th mat-header-cell *matHeaderCellDef class="text-base font-semibold">Location</th>
-            <td mat-cell *matCellDef="let f">{{ f.codeLocation || '-' }}</td>
+            <th mat-header-cell *matHeaderCellDef class="text-base font-semibold">Location(s)</th>
+            <td mat-cell *matCellDef="let f">{{ getLocationCodes(f) }}</td>
           </ng-container>
 
           <ng-container matColumnDef="codeEngin">
-            <th mat-header-cell *matHeaderCellDef class="text-base font-semibold">Engin</th>
+            <th mat-header-cell *matHeaderCellDef class="text-base font-semibold">Engin(s)</th>
             <td mat-cell *matCellDef="let f">
-              <span class="font-mono text-xs bg-gray-100 px-2 py-0.5 rounded">{{ f.codeEngin || '-' }}</span>
+              <span class="font-mono text-xs bg-gray-100 px-2 py-0.5 rounded">{{ getEnginCodes(f) }}</span>
             </td>
           </ng-container>
 
           <ng-container matColumnDef="siteLocation">
-            <th mat-header-cell *matHeaderCellDef class="text-base font-semibold">Site</th>
-            <td mat-cell *matCellDef="let f">{{ f.siteLocation || '-' }}</td>
+            <th mat-header-cell *matHeaderCellDef class="text-base font-semibold">Site(s)</th>
+            <td mat-cell *matCellDef="let f">{{ getSiteCodes(f) }}</td>
           </ng-container>
 
           <ng-container matColumnDef="dateEmission">
