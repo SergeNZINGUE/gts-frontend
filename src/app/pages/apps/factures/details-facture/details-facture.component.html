@@ -56,10 +56,10 @@
 
   <div class="grid grid-cols-12 gap-6">
 
-    <!-- Infos générales + missions -->
+    <!-- Corps de la facture + règlements -->
     <div class="col-span-12 lg:col-span-8">
 
-      <!-- Informations -->
+      <!-- Informations générales -->
       <mat-card class="cardWithShadow mb-6">
         <mat-card-content>
           <h5 class="text-base font-semibold mb-4">Informations générales</h5>
@@ -73,61 +73,133 @@
               <strong>{{ facture.dateEmission | date:'dd/MM/yyyy' }}</strong>
             </div>
             <div class="col-span-6 md:col-span-3">
-              <span class="text-sm text-muted block">Location(s)</span>
-              @if ((facture.locations?.length || 0) === 0) {
-                <strong>-</strong>
-              } @else {
-                @for (loc of facture.locations; track loc.id) {
-                  <div><strong>{{ loc.codeLocation }}</strong> <span class="text-sm text-muted">— {{ loc.siteLocation }}</span></div>
-                }
-              }
-            </div>
-            <div class="col-span-6 md:col-span-3">
               <span class="text-sm text-muted block">Client</span>
               <strong>{{ facture.clientNom || '-' }}</strong>
+            </div>
+            <div class="col-span-6 md:col-span-3">
+              <span class="text-sm text-muted block">TVA</span>
+              <strong>{{ facture.tauxTVA }}%</strong>
             </div>
           </div>
         </mat-card-content>
       </mat-card>
 
-      <!-- Missions -->
+      <!-- Lignes de location (corps de la facture) -->
       <mat-card class="cardWithShadow mb-6">
         <mat-card-content>
           <h5 class="text-base font-semibold mb-4">
-            Missions facturées
+            Locations facturées
             <span class="ml-2 px-2 py-0.5 rounded-full text-xs bg-light-primary text-primary font-medium">
-              {{ (facture.missionsFacturees || []).length }}
+              {{ (facture.locations || []).length }}
             </span>
           </h5>
-          @if ((facture.missionsFacturees || []).length === 0) {
-            <p class="text-sm text-muted text-center py-6">Aucune mission liée.</p>
+
+          @if ((facture.locations || []).length === 0) {
+            <p class="text-sm text-muted text-center py-6">Aucune location liée.</p>
           } @else {
             <div class="border border-border rounded-md overflow-auto">
-              <table mat-table [dataSource]="facture.missionsFacturees || []" class="no-wrap v-middle min-w-full">
-                <ng-container matColumnDef="codeMission">
-                  <th mat-header-cell *matHeaderCellDef class="font-semibold">Code</th>
-                  <td mat-cell *matCellDef="let m">{{ m.codeMission || '-' }}</td>
+              <table mat-table [dataSource]="facture.locations || []" class="no-wrap v-middle min-w-full">
+
+                <ng-container matColumnDef="num">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold w-10">N°</th>
+                  <td mat-cell *matCellDef="let loc; let i = index">{{ i + 1 }}</td>
                 </ng-container>
-                <ng-container matColumnDef="lieuMission">
-                  <th mat-header-cell *matHeaderCellDef class="font-semibold">Lieu</th>
-                  <td mat-cell *matCellDef="let m">{{ m.lieuMission || '-' }}</td>
+
+                <ng-container matColumnDef="codeLocation">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold">Code Loc.</th>
+                  <td mat-cell *matCellDef="let loc">{{ loc.codeLocation }}</td>
                 </ng-container>
-                <ng-container matColumnDef="nbHeures">
-                  <th mat-header-cell *matHeaderCellDef class="font-semibold">Heures</th>
-                  <td mat-cell *matCellDef="let m">{{ m.nbHeures || 0 }} h</td>
+
+                <ng-container matColumnDef="designation">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold">Désignation engin</th>
+                  <td mat-cell *matCellDef="let loc">{{ loc.designationEngin || '-' }}</td>
                 </ng-container>
-                <ng-container matColumnDef="tarifHoraireApplique">
-                  <th mat-header-cell *matHeaderCellDef class="font-semibold">Tarif/h</th>
-                  <td mat-cell *matCellDef="let m">{{ (m.tarifHoraireApplique || 0) | number:'1.0-0' }} FCFA</td>
+
+                <ng-container matColumnDef="immatriculation">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold">Immatriculation</th>
+                  <td mat-cell *matCellDef="let loc">{{ loc.immatriculationEngin || '-' }}</td>
                 </ng-container>
-                <ng-container matColumnDef="sousTotal">
-                  <th mat-header-cell *matHeaderCellDef class="font-semibold">Sous-total</th>
-                  <td mat-cell *matCellDef="let m"><strong>{{ (m.sousTotal || 0) | number:'1.0-0' }} FCFA</strong></td>
+
+                <ng-container matColumnDef="unite">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold">Unité</th>
+                  <td mat-cell *matCellDef="let loc">{{ loc.uniteFacturation || '-' }}</td>
                 </ng-container>
-                <tr mat-header-row *matHeaderRowDef="missionColumns"></tr>
-                <tr mat-row *matRowDef="let row; columns: missionColumns"></tr>
+
+                <ng-container matColumnDef="quantite">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-right">Qté</th>
+                  <td mat-cell *matCellDef="let loc" class="text-right">{{ loc.quantite || 0 }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="coutUnitaire">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-right">P.U.</th>
+                  <td mat-cell *matCellDef="let loc" class="text-right">{{ (loc.coutUnitaire || 0) | number:'1.0-0' }} FCFA</td>
+                </ng-container>
+
+                <ng-container matColumnDef="coutTotal">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold text-right">Total</th>
+                  <td mat-cell *matCellDef="let loc" class="text-right">
+                    <strong>{{ (loc.coutTotal || 0) | number:'1.0-0' }} FCFA</strong>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="site">
+                  <th mat-header-cell *matHeaderCellDef class="font-semibold">Site</th>
+                  <td mat-cell *matCellDef="let loc">{{ loc.siteLocation || '-' }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="annexe">
+                  <th mat-header-cell *matHeaderCellDef></th>
+                  <td mat-cell *matCellDef="let loc">
+                    @if ((loc.missions?.length || 0) > 0) {
+                      <button mat-icon-button [matTooltip]="expandedLocationId === loc.id ? 'Masquer les missions' : 'Voir les missions (' + loc.missions.length + ')'"
+                        (click)="toggleAnnexe(loc.id); $event.stopPropagation()">
+                        <mat-icon>{{ expandedLocationId === loc.id ? 'expand_less' : 'expand_more' }}</mat-icon>
+                      </button>
+                    }
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="['num','codeLocation','designation','immatriculation','unite','quantite','coutUnitaire','coutTotal','site','annexe']"></tr>
+                <tr mat-row *matRowDef="let row; columns: ['num','codeLocation','designation','immatriculation','unite','quantite','coutUnitaire','coutTotal','site','annexe']"></tr>
               </table>
             </div>
+
+            <!-- Annexe : missions par location -->
+            @for (loc of facture.locations || []; track loc.id) {
+              @if (expandedLocationId === loc.id && (loc.missions?.length || 0) > 0) {
+                <div class="mt-4 ml-2 border-l-4 border-primary pl-4">
+                  <p class="text-sm font-semibold text-primary mb-2">
+                    Missions — {{ loc.codeLocation }} ({{ loc.missions.length }})
+                  </p>
+                  <div class="border border-border rounded-md overflow-auto">
+                    <table mat-table [dataSource]="loc.missions" class="no-wrap v-middle min-w-full">
+                      <ng-container matColumnDef="codeMission">
+                        <th mat-header-cell *matHeaderCellDef class="font-semibold">Code</th>
+                        <td mat-cell *matCellDef="let m">{{ m.codeMission || '-' }}</td>
+                      </ng-container>
+                      <ng-container matColumnDef="lieuMission">
+                        <th mat-header-cell *matHeaderCellDef class="font-semibold">Lieu</th>
+                        <td mat-cell *matCellDef="let m">{{ m.lieuMission || '-' }}</td>
+                      </ng-container>
+                      <ng-container matColumnDef="nbHeures">
+                        <th mat-header-cell *matHeaderCellDef class="font-semibold">Heures</th>
+                        <td mat-cell *matCellDef="let m">{{ m.nbHeures || 0 }} h</td>
+                      </ng-container>
+                      <ng-container matColumnDef="tarifHoraireApplique">
+                        <th mat-header-cell *matHeaderCellDef class="font-semibold">Tarif/h</th>
+                        <td mat-cell *matCellDef="let m">{{ (m.tarifHoraireApplique || 0) | number:'1.0-0' }} FCFA</td>
+                      </ng-container>
+                      <ng-container matColumnDef="sousTotal">
+                        <th mat-header-cell *matHeaderCellDef class="font-semibold">Sous-total</th>
+                        <td mat-cell *matCellDef="let m"><strong>{{ (m.sousTotal || 0) | number:'1.0-0' }} FCFA</strong></td>
+                      </ng-container>
+                      <tr mat-header-row *matHeaderRowDef="missionColumns"></tr>
+                      <tr mat-row *matRowDef="let row; columns: missionColumns"></tr>
+                    </table>
+                  </div>
+                </div>
+              }
+            }
           }
         </mat-card-content>
       </mat-card>

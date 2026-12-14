@@ -24,8 +24,14 @@ export class DetailsFactureComponent implements OnInit {
   reglements: Reglement[] = [];
   isLoading = true;
 
+  locationColumns = ['num', 'codeLocation', 'designation', 'immatriculation', 'unite', 'quantite', 'coutUnitaire', 'coutTotal', 'site'];
   missionColumns = ['codeMission', 'lieuMission', 'nbHeures', 'tarifHoraireApplique', 'sousTotal'];
   reglementColumns = ['dateReglement', 'modePaiement', 'montantVerse', 'recu'];
+  expandedLocationId: number | null = null;
+
+  toggleAnnexe(id: number): void {
+    this.expandedLocationId = this.expandedLocationId === id ? null : id;
+  }
 
   constructor(
     private route: ActivatedRoute,

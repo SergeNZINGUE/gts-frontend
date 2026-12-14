@@ -139,18 +139,45 @@ export class PrintService {
   printProforma(facture: Facture): void {
     const ref = this.invoiceRef(facture.id, facture.dateEmission);
     const tva = (facture.montantTTC || 0) - (facture.montantHT || 0);
-    const missions = facture.missionsFacturees || [];
+    const locations = facture.locations || [];
 
-    const lignes = missions.map((m, i) => `
+    const lignes = locations.map((loc, i) => `
       <tr>
         <td class="tc">${i + 1}</td>
-        <td>Mission ${m.codeMission || '-'} — ${m.lieuMission || '-'}</td>
-        <td class="tc">Heures</td>
-        <td class="tc">${m.nbHeures || 0}</td>
-        <td class="tr">${this.fmt(m.tarifHoraireApplique)}</td>
-        <td class="tr"><strong>${this.fmt(m.sousTotal)}</strong></td>
+        <td>${loc.designationEngin || loc.codeLocation || '-'}${loc.immatriculationEngin ? ` — ${loc.immatriculationEngin}` : ''}</td>
+        <td class="tc">${loc.uniteFacturation || '-'}</td>
+        <td class="tc">${loc.quantite || 0}</td>
+        <td class="tr">${this.fmt(loc.coutUnitaire)}</td>
+        <td class="tr"><strong>${this.fmt(loc.coutTotal)}</strong></td>
       </tr>
-    `).join('') || `<tr><td colspan="6" class="tc" style="color:#888;padding:12px">Aucune mission</td></tr>`;
+    `).join('') || `<tr><td colspan="6" class="tc" style="color:#888;padding:12px">Aucune location</td></tr>`;
+
+    const annexeHtml = locations.some(loc => (loc.missions || []).length > 0)
+      ? `<div style="margin-top:24px">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #ccc;padding-bottom:4px;margin-bottom:10px">Annexe — Détail des missions par location</div>
+          ${locations.filter(loc => (loc.missions || []).length > 0).map(loc => `
+            <div style="margin-bottom:14px">
+              <div style="font-size:11px;font-weight:700;margin-bottom:5px">${loc.codeLocation} — ${loc.siteLocation || ''}</div>
+              <table class="presta" style="font-size:10px">
+                <thead><tr>
+                  <th>Code mission</th><th>Lieu</th><th class="tc">Heures</th><th class="tr">Tarif/h</th><th class="tr">Sous-total</th>
+                </tr></thead>
+                <tbody>
+                  ${(loc.missions || []).map(m => `
+                    <tr>
+                      <td>${m.codeMission || '-'}</td>
+                      <td>${m.lieuMission || '-'}</td>
+                      <td class="tc">${m.nbHeures || 0}</td>
+                      <td class="tr">${this.fmt(m.tarifHoraireApplique)}</td>
+                      <td class="tr"><strong>${this.fmt(m.sousTotal)}</strong></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `).join('')}
+        </div>`
+      : '';
 
     const html = `
       <div class="watermark">PROFORMA</div>
@@ -183,24 +210,24 @@ export class PrintService {
           <div class="doit-lbl">Doit :</div>
           <div class="doit-info">
             <strong>${facture.clientNom || '—'}</strong><br>
-            Location : ${(facture.locations || []).map((l: any) => l.codeLocation).join(', ') || '—'}
+            Locations : ${locations.map(l => l.codeLocation).join(', ') || '—'}
           </div>
         </div>
       </div>
 
       <div class="objet-row">
         <span class="objet-lbl">Objet :</span>
-        Location d'engins pour travaux sur le site de
-        <strong>${(facture.locations || []).map((l: any) => l.siteLocation || l.codeLocation).join(', ') || '—'}</strong>
+        Location d'engins pour travaux sur le(s) site(s) de
+        <strong>${locations.map(l => l.siteLocation || l.codeLocation).join(', ') || '—'}</strong>
       </div>
 
       <table class="presta">
         <thead>
           <tr>
             <th style="width:40px">N°</th>
-            <th>Désignation</th>
+            <th>Désignation / Immatriculation</th>
             <th style="width:80px">Unité</th>
-            <th style="width:80px">Quantité</th>
+            <th style="width:70px">Quantité</th>
             <th style="width:120px">P.U.</th>
             <th style="width:130px">Montant Total</th>
           </tr>
@@ -228,6 +255,8 @@ export class PrintService {
         </div>
       </div>
 
+      ${annexeHtml}
+
       <div class="footer">Ce document est une facture proforma et ne constitue pas une facture définitive. — GTS</div>
     `;
 
@@ -240,23 +269,50 @@ export class PrintService {
   printFacture(facture: Facture, reglements: Reglement[]): void {
     const ref = this.invoiceRef(facture.id, facture.dateEmission);
     const tva = (facture.montantTTC || 0) - (facture.montantHT || 0);
-    const missions = facture.missionsFacturees || [];
+    const locations = facture.locations || [];
     const totalVerse = Array.isArray(reglements)
       ? reglements.reduce((s, r) => s + (r.montantVerse || 0), 0)
       : 0;
     const resteAPayer = Math.max(0, (facture.montantTTC || 0) - totalVerse);
     const isPaid = facture.etatPaiement === 'PAYEE';
 
-    const lignes = missions.map((m, i) => `
+    const lignes = locations.map((loc, i) => `
       <tr>
         <td class="tc">${i + 1}</td>
-        <td>Mission ${m.codeMission || '-'} — ${m.lieuMission || '-'}</td>
-        <td class="tc">Heures</td>
-        <td class="tc">${m.nbHeures || 0}</td>
-        <td class="tr">${this.fmt(m.tarifHoraireApplique)}</td>
-        <td class="tr"><strong>${this.fmt(m.sousTotal)}</strong></td>
+        <td>${loc.designationEngin || loc.codeLocation || '-'}${loc.immatriculationEngin ? ` — ${loc.immatriculationEngin}` : ''}</td>
+        <td class="tc">${loc.uniteFacturation || '-'}</td>
+        <td class="tc">${loc.quantite || 0}</td>
+        <td class="tr">${this.fmt(loc.coutUnitaire)}</td>
+        <td class="tr"><strong>${this.fmt(loc.coutTotal)}</strong></td>
       </tr>
-    `).join('') || `<tr><td colspan="6" class="tc" style="color:#888;padding:12px">Aucune mission</td></tr>`;
+    `).join('') || `<tr><td colspan="6" class="tc" style="color:#888;padding:12px">Aucune location</td></tr>`;
+
+    const annexeHtml = locations.some(loc => (loc.missions || []).length > 0)
+      ? `<div style="margin-top:24px">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #ccc;padding-bottom:4px;margin-bottom:10px">Annexe — Détail des missions par location</div>
+          ${locations.filter(loc => (loc.missions || []).length > 0).map(loc => `
+            <div style="margin-bottom:14px">
+              <div style="font-size:11px;font-weight:700;margin-bottom:5px">${loc.codeLocation} — ${loc.siteLocation || ''}</div>
+              <table class="presta" style="font-size:10px">
+                <thead><tr>
+                  <th>Code mission</th><th>Lieu</th><th class="tc">Heures</th><th class="tr">Tarif/h</th><th class="tr">Sous-total</th>
+                </tr></thead>
+                <tbody>
+                  ${(loc.missions || []).map(m => `
+                    <tr>
+                      <td>${m.codeMission || '-'}</td>
+                      <td>${m.lieuMission || '-'}</td>
+                      <td class="tc">${m.nbHeures || 0}</td>
+                      <td class="tr">${this.fmt(m.tarifHoraireApplique)}</td>
+                      <td class="tr"><strong>${this.fmt(m.sousTotal)}</strong></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `).join('')}
+        </div>`
+      : '';
 
     const verseRow = totalVerse > 0
       ? `<tr><td style="color:#065f46">Total versé</td><td style="color:#065f46">${this.fmt(totalVerse)}</td></tr>`
@@ -302,24 +358,24 @@ export class PrintService {
           <div class="doit-lbl">Doit :</div>
           <div class="doit-info">
             <strong>${facture.clientNom || '—'}</strong><br>
-            Location : ${(facture.locations || []).map((l: any) => l.codeLocation).join(', ') || '—'}
+            Locations : ${locations.map(l => l.codeLocation).join(', ') || '—'}
           </div>
         </div>
       </div>
 
       <div class="objet-row">
         <span class="objet-lbl">Objet :</span>
-        Location d'engins pour travaux sur le site de
-        <strong>${(facture.locations || []).map((l: any) => l.siteLocation || l.codeLocation).join(', ') || '—'}</strong>
+        Location d'engins pour travaux sur le(s) site(s) de
+        <strong>${locations.map(l => l.siteLocation || l.codeLocation).join(', ') || '—'}</strong>
       </div>
 
       <table class="presta">
         <thead>
           <tr>
             <th style="width:40px">N°</th>
-            <th>Désignation</th>
+            <th>Désignation / Immatriculation</th>
             <th style="width:80px">Unité</th>
-            <th style="width:80px">Quantité</th>
+            <th style="width:70px">Quantité</th>
             <th style="width:120px">P.U.</th>
             <th style="width:130px">Montant Total</th>
           </tr>
@@ -349,6 +405,8 @@ export class PrintService {
           <div class="sig-name">${CO.nom}</div>
         </div>
       </div>
+
+      ${annexeHtml}
 
       <div class="footer">Merci de votre confiance — GTS &nbsp;|&nbsp; ${CO.adresse} &nbsp;|&nbsp; Tél. : ${CO.tel}</div>
     `;
@@ -412,7 +470,7 @@ export class PrintService {
           <div class="doit-lbl">Reçu de :</div>
           <div class="doit-info">
             <strong>${facture.clientNom || '—'}</strong><br>
-            Location : ${(facture.locations || []).map((l: any) => l.codeLocation).join(', ') || '—'}
+            Locations : ${(facture.locations || []).map(l => l.codeLocation).join(', ') || '—'}
           </div>
         </div>
       </div>

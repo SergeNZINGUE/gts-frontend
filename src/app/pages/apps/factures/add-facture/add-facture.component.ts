@@ -8,9 +8,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MaterialModule } from 'src/app/material.module';
 import { FacturesService } from 'src/app/services/apps/factures/factures.service';
 import { LocationService } from 'src/app/services/apps/location/location.service';
-import { MissionsService } from 'src/app/services/apps/missions/missions.service';
 import { LocationEngin } from '../../locations/location-engin';
-import { Mission } from '../../missions/mission';
 
 @Component({
   selector: 'app-add-facture',
@@ -28,9 +26,6 @@ export class AddFactureComponent implements OnInit {
   locationSearchCtrl = new FormControl('');
   selectedLocations: LocationEngin[] = [];
 
-  missionsDisponibles: Mission[] = [];
-  selectedMissionIds: Set<number> = new Set();
-
   get filteredLocations(): LocationEngin[] {
     const s = (this.locationSearchCtrl.value || '').toLowerCase();
     const selectedIds = new Set(this.selectedLocations.map(l => l.id));
@@ -44,9 +39,14 @@ export class AddFactureComponent implements OnInit {
   }
 
   get montantHT(): number {
-    return this.missionsDisponibles
-      .filter((m) => m.id != null && this.selectedMissionIds.has(m.id))
-      .reduce((sum, m) => sum + (m.sousTotal || 0), 0);
+    return this.selectedLocations.reduce((sum, l) => {
+      if (l.coutJournalierLocation && l.nbJoursLocation) {
+        return sum + l.coutJournalierLocation * l.nbJoursLocation;
+      } else if (l.coutHoraireLocation && l.nbHeureLocation) {
+        return sum + l.coutHoraireLocation * l.nbHeureLocation;
+      }
+      return sum;
+    }, 0);
   }
 
   get montantTTC(): number {
@@ -58,7 +58,6 @@ export class AddFactureComponent implements OnInit {
     private fb: FormBuilder,
     private facturesService: FacturesService,
     private locationService: LocationService,
-    private missionsService: MissionsService,
     private snackBar: MatSnackBar,
     private router: Router,
     private datePipe: DatePipe
@@ -78,36 +77,11 @@ export class AddFactureComponent implements OnInit {
     if (!this.selectedLocations.find(l => l.id === location.id)) {
       this.selectedLocations.push(location);
       this.locationSearchCtrl.setValue('');
-      this.selectedMissionIds.clear();
-      this.loadMissionsForSelectedLocations();
     }
   }
 
   removeLocation(location: LocationEngin): void {
     this.selectedLocations = this.selectedLocations.filter(l => l.id !== location.id);
-    this.selectedMissionIds.clear();
-    this.loadMissionsForSelectedLocations();
-  }
-
-  toggleMission(mission: Mission): void {
-    if (mission.id == null) return;
-    if (this.selectedMissionIds.has(mission.id)) {
-      this.selectedMissionIds.delete(mission.id);
-    } else {
-      this.selectedMissionIds.add(mission.id);
-    }
-  }
-
-  isMissionSelected(mission: Mission): boolean {
-    return mission.id != null && this.selectedMissionIds.has(mission.id);
-  }
-
-  selectAllMissions(): void {
-    this.missionsDisponibles.forEach((m) => { if (m.id != null) this.selectedMissionIds.add(m.id); });
-  }
-
-  deselectAllMissions(): void {
-    this.selectedMissionIds.clear();
   }
 
   submit(): void {
@@ -119,10 +93,6 @@ export class AddFactureComponent implements OnInit {
       this.snackBar.open('Sélectionnez au moins une location', 'Fermer', { duration: 3000, horizontalPosition: 'center', verticalPosition: 'top' });
       return;
     }
-    if (this.selectedMissionIds.size === 0) {
-      this.snackBar.open('Sélectionnez au moins une mission', 'Fermer', { duration: 3000, horizontalPosition: 'center', verticalPosition: 'top' });
-      return;
-    }
 
     this.isSubmitting = true;
     const payload = {
@@ -130,7 +100,6 @@ export class AddFactureComponent implements OnInit {
       tauxTVA: Number(this.form.value.tauxTVA),
       etatPaiement: this.form.value.etatPaiement,
       locationIds: this.selectedLocations.map(l => l.id!),
-      missionIds: Array.from(this.selectedMissionIds),
     };
 
     this.facturesService.createFacture(payload).subscribe({
@@ -149,21 +118,6 @@ export class AddFactureComponent implements OnInit {
   private loadLocations(): void {
     this.locationService.getLocations().subscribe({
       next: (locations) => { this.locations = locations; },
-    });
-  }
-
-  private loadMissionsForSelectedLocations(): void {
-    if (this.selectedLocations.length === 0) {
-      this.missionsDisponibles = [];
-      return;
-    }
-    const selectedIds = new Set(this.selectedLocations.map(l => l.id));
-    this.missionsService.getMissions().subscribe({
-      next: (missions) => {
-        this.missionsDisponibles = missions.filter(
-          (m) => m.locationId != null && selectedIds.has(m.locationId) && !m.factureId
-        );
-      },
     });
   }
 }

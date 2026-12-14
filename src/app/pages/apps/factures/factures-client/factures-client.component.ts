@@ -30,9 +30,7 @@ export class FacturesClientComponent implements OnInit, AfterViewInit {
 
   displayedColumns: string[] = [
     'id',
-    'codeLocation',
-    'codeEngin',
-    'siteLocation',
+    'locations',
     'dateEmission',
     'montantHT',
     'montantTTC',
@@ -212,12 +210,10 @@ export class FacturesClientComponent implements OnInit, AfterViewInit {
 
     autoTable(doc, {
       startY: 22,
-      head: [['N° Facture', 'Location', 'Engin', 'Site', 'Date émission', 'Montant HT', 'Montant TTC', 'État']],
+      head: [['N° Facture', 'Locations', 'Date émission', 'Montant HT', 'Montant TTC', 'État']],
       body: this.dataSource.data.map((f) => [
         `FAC-${f.id}`,
-        f.codeLocation || '-',
-        f.codeEngin || '-',
-        f.siteLocation || '-',
+        (f.locations || []).map((l: any) => l.codeLocation).join(', ') || '-',
         f.dateEmission ? new Date(f.dateEmission).toLocaleDateString('fr-FR') : '-',
         `${(f.montantHT || 0).toLocaleString('fr-FR')} FCFA`,
         `${(f.montantTTC || 0).toLocaleString('fr-FR')} FCFA`,
@@ -235,9 +231,7 @@ export class FacturesClientComponent implements OnInit, AfterViewInit {
     const clientLabel = this._clientLabel(this.selectedClient);
     const data = this.dataSource.data.map((f) => ({
       'N° Facture': `FAC-${f.id}`,
-      'Location': f.codeLocation || '-',
-      'Engin': f.codeEngin || '-',
-      'Site': f.siteLocation || '-',
+      'Locations': (f.locations || []).map((l: any) => l.codeLocation).join(', ') || '-',
       'Date émission': f.dateEmission ? new Date(f.dateEmission).toLocaleDateString('fr-FR') : '-',
       'Montant HT (FCFA)': f.montantHT || 0,
       'Montant TTC (FCFA)': f.montantTTC || 0,

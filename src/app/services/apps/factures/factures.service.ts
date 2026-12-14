@@ -28,7 +28,6 @@ export class FacturesService {
     tauxTVA: number;
     etatPaiement: string;
     locationIds: number[];
-    missionIds: number[];
   }): Observable<Facture> {
     return this.http.post<Facture>(this.apiUrl, payload, {
       headers: this.coreService.getHeaders(),

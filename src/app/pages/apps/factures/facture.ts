@@ -1,11 +1,26 @@
-import { Mission } from '../missions/mission';
 import { Reglement } from './reglement';
 
-export interface LocationSummary {
+export interface MissionAnnexe {
+  id?: number;
+  codeMission?: string;
+  lieuMission?: string;
+  nbHeures?: number;
+  tarifHoraireApplique?: number;
+  sousTotal?: number;
+  statutMission?: string;
+}
+
+export interface LocationLigne {
   id: number;
   codeLocation: string;
   siteLocation: string;
-  codeEngin: string;
+  designationEngin: string;
+  immatriculationEngin: string;
+  coutUnitaire: number;
+  uniteFacturation: string;  // "Jour" | "Heure"
+  quantite: number;
+  coutTotal: number;
+  missions: MissionAnnexe[];
 }
 
 export interface Facture {
@@ -16,13 +31,12 @@ export interface Facture {
   dateCreation?: string;
   dateModification?: string;
 
-  locations?: LocationSummary[];
+  locations?: LocationLigne[];
   clientId?: number;
   clientNom?: string;
 
   montantHT?: number;
   montantTTC?: number;
 
-  missionsFacturees?: Mission[];
   reglements?: Reglement[];
 }
