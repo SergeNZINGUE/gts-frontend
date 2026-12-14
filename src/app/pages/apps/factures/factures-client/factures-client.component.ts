@@ -188,6 +188,18 @@ export class FacturesClientComponent implements OnInit, AfterViewInit {
     this.facturesPayees = factures.filter((f) => f.etatPaiement === 'PAYEE').length;
   }
 
+  getLocationCodes(f: Facture): string {
+    return f.locations?.map(l => l.codeLocation).join(', ') || '-';
+  }
+
+  getEnginCodes(f: Facture): string {
+    return f.locations?.map(l => l.codeEngin).join(', ') || '-';
+  }
+
+  getSiteCodes(f: Facture): string {
+    return f.locations?.map(l => l.siteLocation).join(', ') || '-';
+  }
+
   openDetail(facture: Facture): void {
     this.router.navigate(['/apps/factures/detail', facture.id]);
   }

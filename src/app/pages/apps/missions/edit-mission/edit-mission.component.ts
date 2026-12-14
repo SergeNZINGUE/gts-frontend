@@ -14,6 +14,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { forkJoin } from 'rxjs';
 
 import { MaterialModule } from 'src/app/material.module';
+import { TablerIconsModule } from 'angular-tabler-icons';
 import { MissionsService } from 'src/app/services/apps/missions/missions.service';
 import { LocationService } from 'src/app/services/apps/location/location.service';
 import { EmployeeService } from 'src/app/services/apps/employee/employee.service';
@@ -31,6 +32,7 @@ import { Mission } from '../mission';
     MaterialModule,
     MatNativeDateModule,
     MatDatepickerModule,
+    TablerIconsModule,
   ],
   providers: [DatePipe],
   templateUrl: './edit-mission.component.html',
@@ -40,6 +42,7 @@ export class EditMissionComponent implements OnInit {
   form: FormGroup;
   isSubmitting = false;
   isLoading = true;
+  isEditable = false;
   missionId!: number;
 
   locations: LocationEngin[] = [];
@@ -59,7 +62,7 @@ export class EditMissionComponent implements OnInit {
     private datePipe: DatePipe
   ) {
     this.form = this.fb.group({
-      codeMission: ['', Validators.required],
+      codeMission: [{value: '', disabled: true}],
       statutMission: ['EN COURS', Validators.required],
       prioriteMission: ['NORMALE', Validators.required],
       responsableMission: [''],
@@ -103,6 +106,10 @@ export class EditMissionComponent implements OnInit {
         this.locations = locations;
         this.conducteurs = conducteurs;
         this.prefillForm(mission);
+        this.isEditable = mission.statutMission === 'EN COURS';
+        if (!this.isEditable) {
+          this.form.disable();
+        }
         this.isLoading = false;
       },
       error: () => {
@@ -295,7 +302,6 @@ export class EditMissionComponent implements OnInit {
 
   private buildPayload(): Partial<any> {
     return {
-      codeMission: this.form.value.codeMission,
       statutMission: this.form.value.statutMission,
       prioriteMission: this.form.value.prioriteMission,
       responsableMission: this.form.value.responsableMission || undefined,
